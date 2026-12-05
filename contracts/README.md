@@ -78,6 +78,28 @@ $ anvil
 $ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
 ```
 
+### Sepolia deployment
+
+`script/DeployOverflow.s.sol` deploys the compliance token, both markets, and the fictional TEUR, TGBP, and TUSD tokens. It approves the deployer and FX escrow contract, registers a one-year demo backing attestation, sets the demonstration FX rates and fees, and mints an initial test balance to the deployer. Rates are admin-configured examples, not live exchange data.
+
+Set `PRIVATE_KEY` and `SEPOLIA_RPC_URL` in the terminal environment, then run:
+
+```powershell
+$env:PRIVATE_KEY = "<test-wallet-private-key>"
+$env:SEPOLIA_RPC_URL = "<sepolia-rpc-url>"
+forge script script/DeployOverflow.s.sol:DeployOverflow --rpc-url $env:SEPOLIA_RPC_URL --broadcast
+```
+
+The script prints all deployed contract addresses. Copy them to `frontend/.env.local` using the variable names in `frontend/.env.example`, then restart the frontend. Keep the test wallet private key out of source files and commit history.
+
+To approve a second demo wallet and optionally mint its fictional currencies, set `WALLET_ADDRESS`, `WALLET_JURISDICTION`, `IDENTITY_REGISTRY_ADDRESS`, `EURO_TOKEN_ADDRESS`, `POUND_TOKEN_ADDRESS`, `DOLLAR_TOKEN_ADDRESS`, and `PRIVATE_KEY`. Optional `MINT_EUR`, `MINT_GBP`, and `MINT_USD` values are whole token amounts. Run:
+
+```powershell
+forge script script/ApproveDemoWallet.s.sol:ApproveDemoWallet --rpc-url $env:SEPOLIA_RPC_URL --broadcast
+```
+
+Use only test wallets and testnet funds for the hackathon demonstration.
+
 ### Cast
 
 ```shell
