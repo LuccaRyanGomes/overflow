@@ -9,7 +9,6 @@ import {
   ChartNoAxesCombined,
   CheckCircle2,
   CircleHelp,
-  Clock3,
   Coins,
   LayoutDashboard,
   LockKeyhole,
@@ -19,6 +18,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { OnchainTransferPanel } from "@/components/OnchainTransferPanel";
+import { FxMarketPanel } from "@/components/FxMarketPanel";
 
 const stats = [
   {
@@ -38,30 +38,6 @@ const stats = [
     value: "100",
     detail: "10% do supply total",
     icon: ShieldCheck,
-  },
-];
-
-const offers = [
-  {
-    id: "#0001",
-    seller: "0x71C...93A2",
-    amount: "20",
-    price: "0.45",
-    expires: "Hoje, 18:00",
-  },
-  {
-    id: "#0002",
-    seller: "0x82D...41B7",
-    amount: "35",
-    price: "0.72",
-    expires: "Amanhã, 12:00",
-  },
-  {
-    id: "#0003",
-    seller: "0x19F...A821",
-    amount: "12",
-    price: "0.30",
-    expires: "Amanhã, 20:00",
   },
 ];
 
@@ -532,65 +508,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div
-              id="market"
-              className="scroll-mt-8 overflow-hidden rounded-2xl border border-white/[0.07] bg-[#101820]"
-            >
-              <div className="flex flex-col justify-between gap-3 border-b border-white/[0.07] p-5 sm:flex-row sm:items-center">
-                <div>
-                  <h3 className="font-semibold">Mercado secundário</h3>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Ofertas fictícias disponíveis para demonstração
-                  </p>
-                </div>
-                <span className="flex w-fit items-center gap-2 rounded-xl border border-white/[0.08] px-4 py-2.5 text-xs text-slate-400">
-                  <LockKeyhole size={14} />
-                  Modo demonstração
-                </span>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[650px] text-left text-sm">
-                  <thead className="bg-white/[0.02] text-xs text-slate-500">
-                    <tr>
-                      <th className="px-5 py-4 font-medium">Oferta</th>
-                      <th className="px-5 py-4 font-medium">Vendedor</th>
-                      <th className="px-5 py-4 font-medium">Quantidade</th>
-                      <th className="px-5 py-4 font-medium">Preço (ETH)</th>
-                      <th className="px-5 py-4 font-medium">Expiração</th>
-                      <th className="px-5 py-4 font-medium">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {offers.map((offer) => (
-                      <tr
-                        key={offer.id}
-                        className="border-t border-white/[0.05] transition hover:bg-white/[0.02]"
-                      >
-                        <td className="px-5 py-4 font-medium">{offer.id}</td>
-                        <td className="px-5 py-4 text-slate-400">
-                          {offer.seller}
-                        </td>
-                        <td className="px-5 py-4">{offer.amount} OVQ</td>
-                        <td className="px-5 py-4">{offer.price}</td>
-                        <td className="px-5 py-4 text-slate-400">
-                          {offer.expires}
-                        </td>
-                        <td className="px-5 py-4">
-                          <span className="rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs text-emerald-300">
-                            Disponível
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="flex items-center gap-2 border-t border-white/[0.05] px-5 py-4 text-xs text-slate-500">
-                <Clock3 size={14} />
-                Ofertas e valores exibidos são dados fictícios.
-              </div>
-            </div>
+            <FxMarketPanel />
 
             <footer className="flex flex-col justify-between gap-2 pb-5 text-xs text-slate-600 sm:flex-row">
               <p>© 2026 Overflow. Protótipo de hackathon.</p>

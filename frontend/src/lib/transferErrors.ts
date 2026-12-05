@@ -14,6 +14,30 @@ const complianceErrors = new Interface([
   "error ERC20InsufficientBalance(address sender, uint256 balance, uint256 needed)",
 ]);
 
+const fxErrors = new Interface([
+  "error WalletNotApproved()",
+  "error InvalidAmount()",
+  "error InvalidExpiration()",
+  "error InvalidCurrencies()",
+  "error InvalidRate()",
+  "error InvalidFee()",
+  "error OfferNotActive()",
+  "error OfferExpired()",
+  "error OfferNotExpired()",
+  "error NotOfferSeller()",
+  "error NotProposalBuyer()",
+  "error CannotBuyOwnOffer()",
+  "error RateUnavailable()",
+  "error ProposalNotBelowScreenPrice()",
+  "error ProposalNotPending()",
+  "error ProposalForDifferentOffer()",
+  "error NoSellerProceeds()",
+  "error SenderNotApproved()",
+  "error RecipientNotApproved()",
+  "error ERC20InsufficientBalance(address sender, uint256 balance, uint256 needed)",
+  "error ERC20InsufficientAllowance(address spender, uint256 allowance, uint256 needed)",
+]);
+
 export interface TransferExplanation {
   title: string;
   reason: string;
@@ -141,5 +165,142 @@ export function explainTransferError(error: unknown): TransferExplanation {
     title: "Não foi possível concluir a transferência",
     reason: "A carteira ou a rede não retornou um motivo de bloqueio reconhecido.",
     action: "Confira a rede Sepolia, o endereço informado e tente novamente.",
+  };
+}
+
+/** Turns market and escrow failures into an explanation suitable for the demo UI. */
+export function explainFxError(error: unknown): TransferExplanation {
+  const data = findRevertData(error);
+
+  if (data) {
+    try {
+      const decoded = fxErrors.parseError(data);
+      if (decoded) {
+        const known: Record<string, TransferExplanation> = {
+          WalletNotApproved: {
+            title: "Carteira sem aprovação",
+            reason: "Uma das carteiras envolvidas, ou a conta de tarifas, não está aprovada.",
+            action: "Peça à equipe de compliance que revise as aprovações e tente novamente.",
+          },
+          InvalidAmount: {
+            title: "Quantidade inválida",
+            reason: "A quantidade precisa ser maior que zero.",
+            action: "Revise o valor informado.",
+          },
+          InvalidExpiration: {
+            title: "Prazo inválido",
+            reason: "A oferta precisa expirar em uma data futura.",
+            action: "Escolha uma data de expiração posterior ao horário atual.",
+          },
+          InvalidCurrencies: {
+            title: "Par de moedas inválido",
+            reason: "A moeda de pagamento precisa ser diferente da moeda da oferta.",
+            action: "Escolha outra moeda para a proposta.",
+          },
+          RateUnavailable: {
+            title: "Cotação de tela indisponível",
+            reason: "Ainda não há uma cotação configurada para esse par de moedas.",
+            action: "Aguarde a atualização da cotação de demonstração pelo administrador.",
+          },
+          ProposalNotBelowScreenPrice: {
+            title: "Proposta não está abaixo da cotação de tela",
+            reason: "O valor oferecido é igual ou maior que a referência cambial atual.",
+            action: "Revise a cotação atual e envie uma proposta abaixo dela.",
+          },
+          OfferNotActive: {
+            title: "Oferta indisponível",
+            reason: "A oferta já foi concluída, cancelada ou expirada.",
+            action: "Atualize a lista e escolha uma oferta ativa.",
+          },
+          OfferExpired: {
+            title: "Oferta expirada",
+            reason: "O prazo da oferta terminou antes da proposta ou liquidação.",
+            action: "Atualize a lista de ofertas disponíveis.",
+          },
+          OfferNotExpired: {
+            title: "Oferta ainda dentro do prazo",
+            reason: "O prazo de expiração da oferta ainda não terminou.",
+            action: "Aguarde o vencimento antes de liberar os tokens reservados.",
+          },
+          ProposalNotPending: {
+            title: "Proposta não está mais pendente",
+            reason: "A proposta já foi aceita ou cancelada.",
+            action: "Atualize o mercado para ver o estado atual.",
+          },
+          ProposalForDifferentOffer: {
+            title: "Proposta vinculada a outra oferta",
+            reason: "A proposta não corresponde à oferta selecionada.",
+            action: "Atualize a lista e escolha a proposta correta.",
+          },
+          NotOfferSeller: {
+            title: "Ação reservada ao vendedor",
+            reason: "Somente a carteira que publicou a oferta pode aceitá-la ou cancelá-la.",
+            action: "Conecte a carteira do vendedor para continuar.",
+          },
+          NotProposalBuyer: {
+            title: "Ação reservada ao autor da proposta",
+            reason: "Somente quem criou a proposta pode cancelá-la.",
+            action: "Conecte a carteira que enviou a proposta.",
+          },
+          CannotBuyOwnOffer: {
+            title: "Não é possível negociar consigo mesmo",
+            reason: "O vendedor não pode enviar uma proposta para a própria oferta.",
+            action: "Use outra carteira aprovada para fazer a proposta.",
+          },
+          NoSellerProceeds: {
+            title: "Proposta insuficiente após as tarifas",
+            reason: "As tarifas consumiriam todo o valor proposto.",
+            action: "Envie uma proposta maior ou aguarde o vencimento para evitar a penalidade antecipada.",
+          },
+          SenderNotApproved: {
+            title: "Carteira remetente sem aprovação",
+            reason: "A carteira que está movimentando os tokens não está aprovada.",
+            action: "Peça à equipe de compliance que revise o cadastro.",
+          },
+          RecipientNotApproved: {
+            title: "Carteira de destino sem aprovação",
+            reason: "A carteira que receberia os tokens não está aprovada.",
+            action: "Peça ao destinatário que conclua a verificação.",
+          },
+          ERC20InsufficientBalance: {
+            title: "Saldo insuficiente",
+            reason: "A carteira não possui saldo suficiente para essa oferta ou proposta.",
+            action: "Confira o saldo e reduza a quantidade.",
+          },
+          ERC20InsufficientAllowance: {
+            title: "Permissão de movimentação insuficiente",
+            reason: "O contrato ainda não tem permissão para reservar esse valor.",
+            action: "Aprove a movimentação na carteira e tente novamente.",
+          },
+        };
+
+        return known[decoded.name] ?? {
+          title: "Operação de câmbio bloqueada",
+          reason: "O contrato recusou a operação.",
+          action: "Atualize os dados do mercado e tente novamente.",
+        };
+      }
+    } catch {
+      // Keep a readable fallback when a wallet omits the complete custom error.
+    }
+  }
+
+  const message = isRecord(error) && typeof error.shortMessage === "string"
+    ? error.shortMessage
+    : isRecord(error) && typeof error.message === "string"
+      ? error.message
+      : "";
+  if (/user rejected|user denied|rejected the request/i.test(message)) {
+    return {
+      title: "Operação cancelada na carteira",
+      reason: "A assinatura não foi autorizada na carteira.",
+      action: "Se quiser continuar, confirme a solicitação na carteira.",
+    };
+  }
+
+  return {
+    title: "Não foi possível concluir a operação",
+    reason: "A carteira ou a rede não retornou um motivo de bloqueio reconhecido.",
+    action: "Confira a rede Sepolia, sua aprovação e o saldo da moeda escolhida.",
   };
 }

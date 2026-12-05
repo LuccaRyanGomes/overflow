@@ -20,6 +20,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 The transfer form uses the connected MetaMask wallet and the `RegulatedToken` contract deployed on Sepolia. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_REGULATED_TOKEN_ADDRESS` to the deployed contract address. Restart the development server after changing the environment file. The form stays unavailable for on-chain use until that address is configured.
 
+The FX market also needs `NEXT_PUBLIC_FX_MARKET_ADDRESS`, `NEXT_PUBLIC_EURO_TOKEN_ADDRESS`, `NEXT_PUBLIC_POUND_TOKEN_ADDRESS`, and `NEXT_PUBLIC_DOLLAR_TOKEN_ADDRESS`. It reads recent offers and proposals from Sepolia, lets the seller accept a bid, and lets buyers simulate the screen quote, spread, early-exit fee, and seller proceeds before proposing. Approvals for token escrow are requested from the connected wallet as needed.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

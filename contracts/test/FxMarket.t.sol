@@ -83,6 +83,17 @@ contract FxMarketTest is Test {
         assertEq(usd.balanceOf(address(market)), 0);
     }
 
+    function testQuoteOfferPreviewsSettlementBeforeProposal() public {
+        uint256 offerId = _createOffer(block.timestamp + 30 days);
+
+        FxMarket.SettlementQuote memory quote = market.quoteOffer(offerId, FxMarket.Currency.USD, 31_500_000);
+
+        assertEq(quote.screenValue, 32_400_000);
+        assertEq(quote.spread, 315_000);
+        assertEq(quote.earlyExitPenalty, 157_500);
+        assertEq(quote.sellerProceeds, 31_027_500);
+    }
+
     function testMaturedOfferHasNoEarlyExitPenalty() public {
         uint256 maturesAt = block.timestamp + 2 days;
         uint256 offerId = _createOffer(maturesAt);

@@ -315,6 +315,17 @@ contract FxMarket is AccessControl, ReentrancyGuard {
         return _quotePrice(offer, proposal.quoteCurrency, proposal.quoteAmount);
     }
 
+    /// @notice Previews an offer price before the buyer escrows a proposal.
+    function quoteOffer(uint256 offerId, Currency quoteCurrency, uint256 quoteAmount)
+        external
+        view
+        returns (SettlementQuote memory)
+    {
+        Offer storage offer = offers[offerId];
+        if (offer.status != OfferStatus.Active) revert OfferNotActive();
+        return _quotePrice(offer, quoteCurrency, quoteAmount);
+    }
+
     function _quotePrice(Offer storage offer, Currency quoteCurrency, uint256 quoteAmount)
         private
         view
