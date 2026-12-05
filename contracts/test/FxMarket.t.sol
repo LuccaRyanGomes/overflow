@@ -94,6 +94,18 @@ contract FxMarketTest is Test {
         assertEq(quote.sellerProceeds, 31_027_500);
     }
 
+    function testFuzz_QuoteAccountsForEveryCharge(uint256 proposalBps) public {
+        uint256 offerId = _createOffer(block.timestamp + 30 days);
+        uint256 screenValue = 32_400_000;
+        uint256 boundedBps = bound(proposalBps, 1_000, 9_900);
+        uint256 proposalAmount = (screenValue * boundedBps) / 10_000;
+
+        FxMarket.SettlementQuote memory quote = market.quoteOffer(offerId, FxMarket.Currency.USD, proposalAmount);
+
+        assertLt(proposalAmount, screenValue);
+        assertEq(quote.sellerProceeds + quote.spread + quote.earlyExitPenalty, proposalAmount);
+    }
+
     function testMaturedOfferHasNoEarlyExitPenalty() public {
         uint256 maturesAt = block.timestamp + 2 days;
         uint256 offerId = _createOffer(maturesAt);

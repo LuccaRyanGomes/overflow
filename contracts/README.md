@@ -48,6 +48,10 @@ Before using the market, approve the deployed `FxMarket` contract and fee-recipi
 $ forge build
 ```
 
+### Tests and invariants
+
+`FxMarketTest` includes fuzzing for settlement math: for a range of below-screen proposals, seller proceeds plus the spread and early-exit charge must equal the buyer's escrowed amount. `FxMarketInvariantTest` runs randomized sequences of offer creation, proposals, acceptance, cancellation, and expiration. Its invariants assert that market escrow always matches the handler's open-order accounting and that currency total supply is conserved across the seller, buyer, treasury, and market.
+
 ### Test
 
 ```shell
