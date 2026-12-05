@@ -25,6 +25,16 @@ Only approved wallets can receive or send these tokens. Any contract that holds 
 
 `IdentityRegistry` stores the wallet address, its approval state, and a boolean result for the jurisdiction check. Compliance staff review the participant's jurisdiction off-chain and submit only `true` or `false`; country, name, and documents are not written to contract storage or events. The boolean is public because contracts need it to enforce transfers, so it should be treated as a public eligibility signal, not as anonymous personal data.
 
+### Simulated custody attestation
+
+`PublishCustodyAttestation.s.sol` reads the simulated custody quantity and the token supply, logs whether custody covers the issued supply, and publishes a dated attestation through `BackingRegistry`. Minting checks the new total supply against the latest valid attestation, so a shortfall automatically blocks further issuance. Existing holders can still transfer while the attestation is valid; an expired or revoked attestation blocks transfers as well. The demo's custody quantity is supplied by the operator and is not an independent proof of real custody.
+
+To publish a new Sepolia observation, set `PRIVATE_KEY`, `SEPOLIA_RPC_URL`, `BACKING_REGISTRY_ADDRESS`, `REGULATED_TOKEN_ADDRESS`, `CUSTODY_QUANTITY`, and `ATTESTATION_VALIDITY`, then run:
+
+```powershell
+forge script script/PublishCustodyAttestation.s.sol:PublishCustodyAttestation --rpc-url $env:SEPOLIA_RPC_URL --broadcast
+```
+
 ### FX offers and settlement
 
 `FxMarket` supports offers to sell one currency token and proposals priced in a different token. Buyers escrow their proposed amount; the seller accepts one proposal to settle the exchange. Offers and proposals can be read by ID, and their lifecycle is also recorded in contract events. A buyer can cancel a pending proposal. If a seller cancels or an offer expires, buyers reclaim their separate proposal escrows by cancelling those proposals.

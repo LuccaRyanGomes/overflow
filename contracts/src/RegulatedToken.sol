@@ -179,7 +179,7 @@ contract RegulatedToken is ERC20, AccessControl {
         }
 
         // TRANSFER / TRANSFERFROM
-        if (!backingRegistry.hasSufficientBacking(totalSupply())) {
+        if (!backingRegistry.isAttestationValid()) {
             revert AssetNotBacked();
         }
 

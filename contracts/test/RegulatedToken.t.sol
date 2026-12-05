@@ -119,6 +119,23 @@ contract RegulatedTokenTest is Test {
         token.mint(bob, 1);
     }
 
+    function testCustodyShortfallStopsMintingButAllowsTransfers() public {
+        vm.prank(admin);
+        backingRegistry.registerAttestation(99, 365 days);
+
+        vm.expectRevert(RegulatedToken.AssetNotBacked.selector);
+        vm.prank(admin);
+        token.mint(bob, 1);
+
+        vm.warp(block.timestamp + HOLDING_PERIOD);
+        vm.prank(alice);
+        token.transfer(bob, 1);
+
+        assertEq(token.balanceOf(alice), 99);
+        assertEq(token.balanceOf(bob), 1);
+        assertEq(token.totalSupply(), 100);
+    }
+
     function testRevertMintAboveConcentrationLimit() public {
         vm.startPrank(admin);
 
