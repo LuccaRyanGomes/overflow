@@ -19,8 +19,8 @@ contract PermissionedCurrencyTest is Test {
     function setUp() public {
         vm.startPrank(admin);
         registry = new IdentityRegistry(admin);
-        registry.approveIdentity(alice, "BR");
-        registry.approveIdentity(bob, "PT");
+        registry.approveIdentity(alice, true);
+        registry.approveIdentity(bob, true);
         euro = new PermissionedCurrency(
             "Euro Token",
             "TEUR",

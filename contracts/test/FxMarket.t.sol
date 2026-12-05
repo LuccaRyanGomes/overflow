@@ -27,16 +27,16 @@ contract FxMarketTest is Test {
     function setUp() public {
         vm.startPrank(admin);
         registry = new IdentityRegistry(admin);
-        registry.approveIdentity(seller, "BR");
-        registry.approveIdentity(buyer, "PT");
-        registry.approveIdentity(treasury, "ES");
+        registry.approveIdentity(seller, true);
+        registry.approveIdentity(buyer, true);
+        registry.approveIdentity(treasury, true);
 
         eur = new PermissionedCurrency("Euro Token", "TEUR", admin, address(registry));
         gbp = new PermissionedCurrency("Pound Token", "TGBP", admin, address(registry));
         usd = new PermissionedCurrency("Dollar Token", "TUSD", admin, address(registry));
 
         market = new FxMarket(admin, address(registry), address(eur), address(gbp), address(usd), treasury, 100, 50);
-        registry.approveIdentity(address(market), "BR");
+        registry.approveIdentity(address(market), true);
 
         market.setScreenRate(FxMarket.Currency.EUR, FxMarket.Currency.USD, RATE);
         market.setScreenRate(FxMarket.Currency.EUR, FxMarket.Currency.GBP, 0.86e18);

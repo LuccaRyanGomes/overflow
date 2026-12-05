@@ -38,8 +38,8 @@ contract ComplianceManagerTest is Test {
         backingRegistry.registerAttestation(1000, 365 days);
 
         // Aprova as duas carteiras.
-        identityRegistry.approveIdentity(sender, "BR");
-        identityRegistry.approveIdentity(recipient, "PT");
+        identityRegistry.approveIdentity(sender, true);
+        identityRegistry.approveIdentity(recipient, true);
 
         vm.stopPrank();
     }
@@ -149,7 +149,7 @@ contract ComplianceManagerTest is Test {
 
     function testRevertSenderJurisdictionNotAllowed() public {
         vm.prank(admin);
-        complianceManager.setJurisdiction("BR", false);
+        identityRegistry.setJurisdictionEligibility(sender, false);
 
         vm.expectRevert(
             ComplianceManager.SenderJurisdictionNotAllowed.selector
@@ -166,7 +166,7 @@ contract ComplianceManagerTest is Test {
 
     function testRevertRecipientJurisdictionNotAllowed() public {
         vm.prank(admin);
-        complianceManager.setJurisdiction("PT", false);
+        identityRegistry.setJurisdictionEligibility(recipient, false);
 
         vm.expectRevert(
             ComplianceManager.RecipientJurisdictionNotAllowed.selector
@@ -179,15 +179,6 @@ contract ComplianceManagerTest is Test {
             50,
             20
         );
-    }
-
-    function testRevertUnsupportedJurisdiction() public {
-        vm.expectRevert(
-            ComplianceManager.UnsupportedJurisdiction.selector
-        );
-
-        vm.prank(admin);
-        complianceManager.setJurisdiction("US", true);
     }
 
     // ------------------------------------------------

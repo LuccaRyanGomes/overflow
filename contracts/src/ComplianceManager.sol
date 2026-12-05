@@ -18,12 +18,9 @@ contract ComplianceManager is AccessControl {
     uint256 public maxConcentration;
     uint256 public holdingPeriod;
 
-    mapping(bytes32 => bool) public allowedJurisdictions;
-
     error InvalidAddress();
     error InvalidPolicy();
     error InvalidAmount();
-    error UnsupportedJurisdiction();
 
     error AssetNotBacked();
     error SenderNotApproved();
@@ -36,8 +33,6 @@ contract ComplianceManager is AccessControl {
 
     event ConcentrationLimitUpdated(uint256 newLimit);
     event HoldingPeriodUpdated(uint256 newPeriod);
-    event JurisdictionUpdated(string jurisdiction, bool allowed);
-
     constructor(
         address admin,
         address identityRegistryAddress,
@@ -65,9 +60,6 @@ contract ComplianceManager is AccessControl {
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(POLICY_ADMIN_ROLE, admin);
 
-        allowedJurisdictions[keccak256(bytes("BR"))] = true;
-        allowedJurisdictions[keccak256(bytes("PT"))] = true;
-        allowedJurisdictions[keccak256(bytes("ES"))] = true;
     }
 
     function validateTransfer(
@@ -92,17 +84,11 @@ contract ComplianceManager is AccessControl {
         }
 
         // 3. Jurisdição
-        string memory senderJurisdiction =
-            identityRegistry.getJurisdiction(from);
-
-        string memory recipientJurisdiction =
-            identityRegistry.getJurisdiction(to);
-
-        if (!_isAllowedJurisdiction(senderJurisdiction)) {
+        if (!identityRegistry.isJurisdictionAllowed(from)) {
             revert SenderJurisdictionNotAllowed();
         }
 
-        if (!_isAllowedJurisdiction(recipientJurisdiction)) {
+        if (!identityRegistry.isJurisdictionAllowed(to)) {
             revert RecipientJurisdictionNotAllowed();
         }
 
@@ -149,28 +135,4 @@ contract ComplianceManager is AccessControl {
         emit HoldingPeriodUpdated(newPeriod);
     }
 
-    function setJurisdiction(
-        string calldata jurisdiction,
-        bool allowed
-    ) external onlyRole(POLICY_ADMIN_ROLE) {
-        bytes32 jurisdictionHash = keccak256(bytes(jurisdiction));
-
-        if (
-            jurisdictionHash != keccak256(bytes("BR")) &&
-            jurisdictionHash != keccak256(bytes("PT")) &&
-            jurisdictionHash != keccak256(bytes("ES"))
-        ) {
-            revert UnsupportedJurisdiction();
-        }
-
-        allowedJurisdictions[jurisdictionHash] = allowed;
-
-        emit JurisdictionUpdated(jurisdiction, allowed);
-    }
-
-    function _isAllowedJurisdiction(
-        string memory jurisdiction
-    ) private view returns (bool) {
-        return allowedJurisdictions[keccak256(bytes(jurisdiction))];
-    }
 }

@@ -55,8 +55,8 @@ contract RegulatedTokenTest is Test {
             365 days
         );
 
-        identityRegistry.approveIdentity(alice, "BR");
-        identityRegistry.approveIdentity(bob, "PT");
+        identityRegistry.approveIdentity(alice, true);
+        identityRegistry.approveIdentity(bob, true);
 
         token.mint(alice, 100);
 
@@ -234,7 +234,7 @@ contract RegulatedTokenTest is Test {
     address charlie = address(6);
 
     vm.prank(admin);
-    identityRegistry.approveIdentity(charlie, "ES");
+    identityRegistry.approveIdentity(charlie, true);
 
     // Libera os 100 tokens iniciais de Alice.
     vm.warp(block.timestamp + HOLDING_PERIOD);

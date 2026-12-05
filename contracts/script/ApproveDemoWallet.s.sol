@@ -21,14 +21,14 @@ contract ApproveDemoWallet is Script {
 
         uint256 adminKey = vm.envUint("PRIVATE_KEY");
         address wallet = vm.envAddress("WALLET_ADDRESS");
-        string memory jurisdiction = vm.envString("WALLET_JURISDICTION");
+        bool jurisdictionAllowed = vm.envOr("WALLET_JURISDICTION_ALLOWED", true);
         IdentityRegistry registry = IdentityRegistry(vm.envAddress("IDENTITY_REGISTRY_ADDRESS"));
 
         vm.startBroadcast(adminKey);
         if (!registry.isApproved(wallet)) {
-            registry.approveIdentity(wallet, jurisdiction);
+            registry.approveIdentity(wallet, jurisdictionAllowed);
         } else {
-            registry.updateJurisdiction(wallet, jurisdiction);
+            registry.setJurisdictionEligibility(wallet, jurisdictionAllowed);
         }
 
         _mintIfRequested(PermissionedCurrency(vm.envAddress("EURO_TOKEN_ADDRESS")), wallet, "MINT_EUR");

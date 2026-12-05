@@ -23,21 +23,21 @@ contract IdentityRegistryTest is Test {
 
     function testApproveIdentity() public {
         vm.prank(compliance);
-        registry.approveIdentity(alice, "BR");
+        registry.approveIdentity(alice, true);
 
         assertTrue(registry.isApproved(alice));
 
-        (bool approved, bool revoked, string memory jurisdiction) =
+        (bool approved, bool revoked, bool jurisdictionAllowed) =
             registry.getIdentity(alice);
 
         assertTrue(approved);
         assertFalse(revoked);
-        assertEq(jurisdiction, "BR");
+        assertTrue(jurisdictionAllowed);
     }
 
     function testRevokeIdentity() public {
         vm.prank(compliance);
-        registry.approveIdentity(alice, "BR");
+        registry.approveIdentity(alice, true);
 
         vm.prank(compliance);
         registry.revokeIdentity(alice);
@@ -48,64 +48,57 @@ contract IdentityRegistryTest is Test {
         assertTrue(revoked);
     }
 
-    function testUpdateJurisdiction() public {
+    function testUpdateJurisdictionEligibility() public {
         vm.prank(compliance);
-        registry.approveIdentity(alice, "BR");
+        registry.approveIdentity(alice, true);
 
         vm.prank(compliance);
-        registry.updateJurisdiction(alice, "PT");
+        registry.setJurisdictionEligibility(alice, false);
 
-        (, , string memory jurisdiction) = registry.getIdentity(alice);
+        (, , bool jurisdictionAllowed) = registry.getIdentity(alice);
 
-        assertEq(jurisdiction, "PT");
+        assertFalse(jurisdictionAllowed);
     }
 
     function testReapproveAfterRevocation() public {
         vm.startPrank(compliance);
 
-        registry.approveIdentity(alice, "BR");
+        registry.approveIdentity(alice, true);
         registry.revokeIdentity(alice);
-        registry.approveIdentity(alice, "ES");
+        registry.approveIdentity(alice, true);
 
         vm.stopPrank();
 
         assertTrue(registry.isApproved(alice));
 
-        (, bool revoked, string memory jurisdiction) =
+        (, bool revoked, bool jurisdictionAllowed) =
             registry.getIdentity(alice);
 
         assertFalse(revoked);
-        assertEq(jurisdiction, "ES");
-    }
-
-    function testRejectInvalidJurisdiction() public {
-        vm.prank(compliance);
-
-        vm.expectRevert(IdentityRegistry.InvalidJurisdiction.selector);
-        registry.approveIdentity(alice, "US");
+        assertTrue(jurisdictionAllowed);
     }
 
     function testRejectZeroAddress() public {
         vm.prank(compliance);
 
         vm.expectRevert(IdentityRegistry.InvalidAddress.selector);
-        registry.approveIdentity(address(0), "BR");
+        registry.approveIdentity(address(0), true);
     }
 
     function testRejectUnauthorizedApproval() public {
         vm.prank(unauthorized);
 
         vm.expectRevert();
-        registry.approveIdentity(alice, "BR");
+        registry.approveIdentity(alice, true);
     }
 
     function testRejectDuplicateApproval() public {
         vm.startPrank(compliance);
 
-        registry.approveIdentity(alice, "BR");
+        registry.approveIdentity(alice, true);
 
         vm.expectRevert(IdentityRegistry.IdentityAlreadyApproved.selector);
-        registry.approveIdentity(alice, "PT");
+        registry.approveIdentity(alice, true);
 
         vm.stopPrank();
     }

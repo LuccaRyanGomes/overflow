@@ -229,14 +229,7 @@ contract RegulatedToken is ERC20, AccessControl {
             revert RecipientNotApproved();
         }
 
-        string memory jurisdiction =
-            identityRegistry.getJurisdiction(recipient);
-
-        if (
-            !complianceManager.allowedJurisdictions(
-                keccak256(bytes(jurisdiction))
-            )
-        ) {
+        if (!identityRegistry.isJurisdictionAllowed(recipient)) {
             revert RecipientJurisdictionNotAllowed();
         }
 

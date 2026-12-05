@@ -21,6 +21,10 @@ https://book.getfoundry.sh/
 
 Only approved wallets can receive or send these tokens. Any contract that holds them in escrow must also be added to the identity registry as an approved technical wallet.
 
+### Wallet approval and privacy
+
+`IdentityRegistry` stores the wallet address, its approval state, and a boolean result for the jurisdiction check. Compliance staff review the participant's jurisdiction off-chain and submit only `true` or `false`; country, name, and documents are not written to contract storage or events. The boolean is public because contracts need it to enforce transfers, so it should be treated as a public eligibility signal, not as anonymous personal data.
+
 ### FX offers and settlement
 
 `FxMarket` supports offers to sell one currency token and proposals priced in a different token. Buyers escrow their proposed amount; the seller accepts one proposal to settle the exchange. Offers and proposals can be read by ID, and their lifecycle is also recorded in contract events. A buyer can cancel a pending proposal. If a seller cancels or an offer expires, buyers reclaim their separate proposal escrows by cancelling those proposals.
@@ -96,7 +100,7 @@ forge script script/DeployOverflow.s.sol:DeployOverflow --rpc-url $env:SEPOLIA_R
 
 The script prints all deployed contract addresses. Copy them to `frontend/.env.local` using the variable names in `frontend/.env.example`, then restart the frontend. Keep the test wallet private key out of source files and commit history.
 
-To approve a second demo wallet and optionally mint its fictional currencies, set `WALLET_ADDRESS`, `WALLET_JURISDICTION`, `IDENTITY_REGISTRY_ADDRESS`, `EURO_TOKEN_ADDRESS`, `POUND_TOKEN_ADDRESS`, `DOLLAR_TOKEN_ADDRESS`, and `PRIVATE_KEY`. Optional `MINT_EUR`, `MINT_GBP`, and `MINT_USD` values are whole token amounts. Run:
+To approve a second demo wallet and optionally mint its fictional currencies, set `WALLET_ADDRESS`, `WALLET_JURISDICTION_ALLOWED`, `IDENTITY_REGISTRY_ADDRESS`, `EURO_TOKEN_ADDRESS`, `POUND_TOKEN_ADDRESS`, `DOLLAR_TOKEN_ADDRESS`, and `PRIVATE_KEY`. The jurisdiction variable is a boolean result from an off-chain compliance review; the person's country is never written to the registry. Optional `MINT_EUR`, `MINT_GBP`, and `MINT_USD` values are whole token amounts. Run:
 
 ```powershell
 forge script script/ApproveDemoWallet.s.sol:ApproveDemoWallet --rpc-url $env:SEPOLIA_RPC_URL --broadcast

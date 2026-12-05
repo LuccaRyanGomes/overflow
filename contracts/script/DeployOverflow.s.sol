@@ -51,8 +51,8 @@ contract DeployOverflow is Script {
             deployer, address(identityRegistry), address(euro), address(pound), address(dollar), deployer, 100, 50
         );
 
-        identityRegistry.approveIdentity(deployer, "BR");
-        identityRegistry.approveIdentity(address(fxMarket), "BR");
+        identityRegistry.approveIdentity(deployer, true);
+        identityRegistry.approveIdentity(address(fxMarket), true);
         regulatedToken.grantRole(regulatedToken.MARKET_ROLE(), address(quotaMarket));
         backingRegistry.registerAttestation(INITIAL_SUPPLY_BACKING, 365 days);
 

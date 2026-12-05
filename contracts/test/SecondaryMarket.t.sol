@@ -62,8 +62,8 @@ contract SecondaryMarketTest is Test {
         );
 
         // Aprova as carteiras.
-        identityRegistry.approveIdentity(alice, "BR");
-        identityRegistry.approveIdentity(bob, "BR");
+        identityRegistry.approveIdentity(alice, true);
+        identityRegistry.approveIdentity(bob, true);
 
         // Registra lastro suficiente para a oferta máxima.
         backingRegistry.registerAttestation(1000, 365 days);

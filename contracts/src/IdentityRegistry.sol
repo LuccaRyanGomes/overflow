@@ -4,6 +4,7 @@ pragma solidity 0.8.28;
 
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 
+/// @notice Stores wallet approval and compliance outcomes without participant details.
 contract IdentityRegistry is AccessControl {
     bytes32 public constant COMPLIANCE_ROLE =
         keccak256("COMPLIANCE_ROLE");
@@ -11,17 +12,16 @@ contract IdentityRegistry is AccessControl {
     struct Identity {
         bool approved;
         bool revoked;
-        string jurisdiction;
+        bool jurisdictionAllowed;
     }
 
     mapping(address => Identity) private identities;
 
-    event IdentityApproved(address indexed wallet, string jurisdiction);
+    event IdentityApproved(address indexed wallet, bool jurisdictionAllowed);
     event IdentityRevoked(address indexed wallet);
-    event JurisdictionUpdated(address indexed wallet, string jurisdiction);
+    event JurisdictionEligibilityUpdated(address indexed wallet, bool allowed);
 
     error InvalidAddress();
-    error InvalidJurisdiction();
     error IdentityAlreadyApproved();
     error IdentityNotApproved();
 
@@ -32,12 +32,12 @@ contract IdentityRegistry is AccessControl {
         _grantRole(COMPLIANCE_ROLE, admin);
     }
 
+    /// @notice Records a compliance decision; the jurisdiction itself stays off-chain.
     function approveIdentity(
         address wallet,
-        string calldata jurisdiction
+        bool jurisdictionAllowed
     ) external onlyRole(COMPLIANCE_ROLE) {
         if (wallet == address(0)) revert InvalidAddress();
-        if (!_isValidJurisdiction(jurisdiction)) revert InvalidJurisdiction();
 
         Identity storage identity = identities[wallet];
 
@@ -47,9 +47,9 @@ contract IdentityRegistry is AccessControl {
 
         identity.approved = true;
         identity.revoked = false;
-        identity.jurisdiction = jurisdiction;
+        identity.jurisdictionAllowed = jurisdictionAllowed;
 
-        emit IdentityApproved(wallet, jurisdiction);
+        emit IdentityApproved(wallet, jurisdictionAllowed);
     }
 
     function revokeIdentity(
@@ -68,12 +68,12 @@ contract IdentityRegistry is AccessControl {
         emit IdentityRevoked(wallet);
     }
 
-    function updateJurisdiction(
+    /// @notice Stores only the compliance result, keeping the wallet's country off-chain.
+    function setJurisdictionEligibility(
         address wallet,
-        string calldata jurisdiction
+        bool allowed
     ) external onlyRole(COMPLIANCE_ROLE) {
         if (wallet == address(0)) revert InvalidAddress();
-        if (!_isValidJurisdiction(jurisdiction)) revert InvalidJurisdiction();
 
         Identity storage identity = identities[wallet];
 
@@ -81,9 +81,9 @@ contract IdentityRegistry is AccessControl {
             revert IdentityNotApproved();
         }
 
-        identity.jurisdiction = jurisdiction;
+        identity.jurisdictionAllowed = allowed;
 
-        emit JurisdictionUpdated(wallet, jurisdiction);
+        emit JurisdictionEligibilityUpdated(wallet, allowed);
     }
 
     function getIdentity(
@@ -91,14 +91,14 @@ contract IdentityRegistry is AccessControl {
     ) external view returns (
         bool approved,
         bool revoked,
-        string memory jurisdiction
+        bool jurisdictionAllowed
     ) {
         Identity storage identity = identities[wallet];
 
         return (
             identity.approved,
             identity.revoked,
-            identity.jurisdiction
+            identity.jurisdictionAllowed
         );
     }
 
@@ -108,18 +108,8 @@ contract IdentityRegistry is AccessControl {
         return identity.approved && !identity.revoked;
     }
 
-    function _isValidJurisdiction(
-        string memory jurisdiction
-    ) private pure returns (bool) {
-        return
-            keccak256(bytes(jurisdiction)) == keccak256(bytes("BR")) ||
-            keccak256(bytes(jurisdiction)) == keccak256(bytes("PT")) ||
-            keccak256(bytes(jurisdiction)) == keccak256(bytes("ES"));
-    }
-
-    function getJurisdiction(
-        address wallet
-    ) external view returns (string memory) {
-        return identities[wallet].jurisdiction;
+    /// @notice Returns only whether the off-chain jurisdiction review passed.
+    function isJurisdictionAllowed(address wallet) external view returns (bool) {
+        return identities[wallet].jurisdictionAllowed;
     }
 }
