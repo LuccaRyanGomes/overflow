@@ -16,6 +16,10 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## On-chain transfer
+
+The transfer form uses the connected MetaMask wallet and the `RegulatedToken` contract deployed on Sepolia. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_REGULATED_TOKEN_ADDRESS` to the deployed contract address. Restart the development server after changing the environment file. The form stays unavailable for on-chain use until that address is configured.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
+import { OnchainTransferPanel } from "@/components/OnchainTransferPanel";
 
 const stats = [
   {
@@ -464,6 +465,8 @@ export default function Home() {
                 </p>
               </div>
             </section>
+
+            <OnchainTransferPanel />
 
             <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
               <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[#101820]">
