@@ -9,6 +9,8 @@ import {ComplianceManager} from "../src/ComplianceManager.sol";
 import {RegulatedToken} from "../src/RegulatedToken.sol";
 import {IERC20Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
 
+/// @title RegulatedTokenTest
+/// @notice Covers supply limits, identity checks, transfer rules, and token lockups.
 contract RegulatedTokenTest is Test {
     IdentityRegistry identityRegistry;
     BackingRegistry backingRegistry;

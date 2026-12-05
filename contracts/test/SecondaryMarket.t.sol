@@ -10,6 +10,8 @@ import {RegulatedToken} from "../src/RegulatedToken.sol";
 import {SecondaryMarket} from "../src/SecondaryMarket.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
+/// @title SecondaryMarketTest
+/// @notice Covers offer lifecycle, token reservations, compliance, and fee settlement.
 contract SecondaryMarketTest is Test {
     IdentityRegistry identityRegistry;
     BackingRegistry backingRegistry;
