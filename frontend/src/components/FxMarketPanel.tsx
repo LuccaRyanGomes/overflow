@@ -21,7 +21,6 @@ const MARKET_ABI = [
   "function proposals(uint256) view returns (uint256 offerId, address buyer, uint8 quoteCurrency, uint256 quoteAmount, uint8 status)",
   "function screenRate(uint8 sellCurrency, uint8 quoteCurrency) view returns (uint256)",
   "function quoteOffer(uint256 offerId, uint8 quoteCurrency, uint256 quoteAmount) view returns (tuple(uint256 screenValue, uint256 spread, uint256 earlyExitPenalty, uint256 sellerProceeds))",
-  "function quoteOffer(uint256 offerId, uint8 quoteCurrency, uint256 quoteAmount) view returns (tuple(uint256 screenValue, uint256 spread, uint256 earlyExitPenalty, uint256 sellerProceeds))",
   "function createOffer(uint8 sellCurrency, uint256 amount, uint256 maturesAt, uint256 expiresAt) returns (uint256)",
   "function propose(uint256 offerId, uint8 quoteCurrency, uint256 quoteAmount) returns (uint256)",
   "function acceptProposal(uint256 offerId, uint256 proposalId)",
@@ -51,13 +50,6 @@ interface MarketProposal {
   quoteCurrency: number;
   quoteAmount: bigint;
   status: number;
-}
-
-interface OfferQuote {
-  screenValue: bigint;
-  spread: bigint;
-  earlyExitPenalty: bigint;
-  sellerProceeds: bigint;
 }
 
 interface OfferQuote {

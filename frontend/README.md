@@ -1,42 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Overflow · interface
 
-## Getting Started
+Interface de demonstração para transferências de ativos regulados e ofertas de câmbio entre carteiras aprovadas. O painel explicativo usa cenários locais; os formulários de transferência e câmbio chamam contratos na Sepolia.
 
-First, run the development server:
+## Executar localmente
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra <http://localhost:3000>. Para verificar a qualidade estática do código, execute `npm run lint`.
 
-## On-chain transfer
+## Endereços dos contratos
 
-The transfer form uses the connected MetaMask wallet and the `RegulatedToken` contract deployed on Sepolia. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_REGULATED_TOKEN_ADDRESS` to the deployed contract address. Restart the development server after changing the environment file. The form stays unavailable for on-chain use until that address is configured.
+Copie `.env.example` para `.env.local`, preencha os endereços implantados na Sepolia e reinicie o servidor de desenvolvimento:
 
-The FX market also needs `NEXT_PUBLIC_FX_MARKET_ADDRESS`, `NEXT_PUBLIC_EURO_TOKEN_ADDRESS`, `NEXT_PUBLIC_POUND_TOKEN_ADDRESS`, and `NEXT_PUBLIC_DOLLAR_TOKEN_ADDRESS`. It reads recent offers and proposals from Sepolia, lets the seller accept a bid, and lets buyers simulate the screen quote, spread, early-exit fee, and seller proceeds before proposing. Approvals for token escrow are requested from the connected wallet as needed.
+```text
+NEXT_PUBLIC_REGULATED_TOKEN_ADDRESS=
+NEXT_PUBLIC_FX_MARKET_ADDRESS=
+NEXT_PUBLIC_EURO_TOKEN_ADDRESS=
+NEXT_PUBLIC_POUND_TOKEN_ADDRESS=
+NEXT_PUBLIC_DOLLAR_TOKEN_ADDRESS=
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+O painel FX lê as ofertas e propostas recentes diretamente do contrato. Para publicar uma oferta ou proposta, a carteira conectada precisa aprovar o mercado para movimentar a quantidade correspondente. O vendedor aceita uma proposta; a liquidação volta a verificar as regras no contrato.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Sem endereços configurados, as telas on-chain mostram que a conexão não está pronta. Os cenários da área de demonstração são dados fictícios e não enviam transações.

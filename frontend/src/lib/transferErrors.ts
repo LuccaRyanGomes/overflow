@@ -57,12 +57,12 @@ const explanations: Record<string, TransferExplanation> = {
   },
   SenderJurisdictionNotAllowed: {
     title: "Jurisdição da carteira remetente não permitida",
-    reason: "A jurisdição cadastrada para a carteira remetente não está habilitada para transferências.",
+    reason: "A verificação de jurisdição da carteira remetente não permite transferências para este ativo.",
     action: "Peça à equipe de compliance que confira o cadastro da carteira.",
   },
   RecipientJurisdictionNotAllowed: {
     title: "Jurisdição do destinatário não permitida",
-    reason: "A jurisdição cadastrada para o destinatário não está habilitada para receber este ativo.",
+    reason: "A verificação de jurisdição do destinatário não permite receber este ativo.",
     action: "Confirme com o destinatário e com a equipe de compliance se a carteira pode receber o ativo.",
   },
   AssetNotBacked: {

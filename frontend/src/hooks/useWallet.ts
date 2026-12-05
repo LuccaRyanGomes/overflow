@@ -2,9 +2,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BrowserProvider } from "ethers";
+import { BrowserProvider, type Eip1193Provider } from "ethers";
 
 const SEPOLIA_CHAIN_ID = 11155111;
+const SEPOLIA_CHAIN_ID_HEX = "0xaa36a7";
 
 interface WalletState {
   account: string | null;
@@ -16,10 +17,7 @@ interface WalletState {
 }
 
 interface EthereumProvider {
-  request: (args: {
-    method: string;
-    params?: unknown[];
-  }) => Promise<unknown>;
+  request: Eip1193Provider["request"];
 
   on: (event: string, callback: (...args: unknown[]) => void) => void;
   removeListener: (
@@ -125,17 +123,13 @@ export function useWallet() {
     }
   }, [updateWallet]);
 
-  const disconnect = useCallback(() => {
-    setWallet(initialState);
-  }, []);
-
   const switchToSepolia = useCallback(async () => {
     if (!window.ethereum) return;
 
     try {
       await window.ethereum.request({
         method: "wallet_switchEthereumChain",
-        params: [{ chainId: "0xaa36a7" }],
+        params: [{ chainId: SEPOLIA_CHAIN_ID_HEX }],
       });
 
       await updateWallet();
@@ -153,6 +147,7 @@ export function useWallet() {
   useEffect(() => {
     if (!window.ethereum) return;
 
+    // Keep React state in sync when MetaMask changes the active account or network.
     const handleAccountsChanged = (...args: unknown[]) => {
       const accounts = args[0] as string[];
 
@@ -187,13 +182,12 @@ export function useWallet() {
       throw new Error("MetaMask não encontrada.");
     }
 
-    return new BrowserProvider(window.ethereum as never);
+    return new BrowserProvider(window.ethereum);
   }, []);
 
   return {
     ...wallet,
     connect,
-    disconnect,
     switchToSepolia,
     getProvider,
   };

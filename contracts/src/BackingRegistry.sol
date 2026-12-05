@@ -1,9 +1,9 @@
-
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 
+/// @notice Mantém a atestação mais recente usada para limitar novas emissões.
 contract BackingRegistry is AccessControl {
     bytes32 public constant ISSUER_ROLE = keccak256("ISSUER_ROLE");
 
@@ -17,12 +17,7 @@ contract BackingRegistry is AccessControl {
 
     Attestation private currentAttestation;
 
-    event AttestationRegistered(
-        address indexed issuer,
-        uint256 quantity,
-        uint256 issuedAt,
-        uint256 expiresAt
-    );
+    event AttestationRegistered(address indexed issuer, uint256 quantity, uint256 issuedAt, uint256 expiresAt);
 
     event AttestationRevoked(address indexed issuer);
 
@@ -30,7 +25,6 @@ contract BackingRegistry is AccessControl {
     error InvalidQuantity();
     error InvalidExpiration();
     error NoValidAttestation();
-    error InsufficientBacking();
     error AttestationAlreadyRevoked();
 
     constructor(address admin) {
@@ -40,10 +34,9 @@ contract BackingRegistry is AccessControl {
         _grantRole(ISSUER_ROLE, admin);
     }
 
-    function registerAttestation(
-        uint256 quantity,
-        uint256 validityPeriod
-    ) external onlyRole(ISSUER_ROLE) {
+    /// @notice Registra a quantidade coberta e por quanto tempo a informação vale.
+    /// @dev O emissor autorizado é responsável por conferir a posição do custodiante.
+    function registerAttestation(uint256 quantity, uint256 validityPeriod) external onlyRole(ISSUER_ROLE) {
         if (quantity == 0) revert InvalidQuantity();
         if (validityPeriod == 0) revert InvalidExpiration();
 
@@ -51,19 +44,10 @@ contract BackingRegistry is AccessControl {
         uint256 expiresAt = issuedAt + validityPeriod;
 
         currentAttestation = Attestation({
-            issuer: msg.sender,
-            issuedAt: issuedAt,
-            expiresAt: expiresAt,
-            quantity: quantity,
-            revoked: false
+            issuer: msg.sender, issuedAt: issuedAt, expiresAt: expiresAt, quantity: quantity, revoked: false
         });
 
-        emit AttestationRegistered(
-            msg.sender,
-            quantity,
-            issuedAt,
-            expiresAt
-        );
+        emit AttestationRegistered(msg.sender, quantity, issuedAt, expiresAt);
     }
 
     function revokeAttestation() external onlyRole(ISSUER_ROLE) {
@@ -81,15 +65,12 @@ contract BackingRegistry is AccessControl {
     }
 
     function isAttestationValid() public view returns (bool) {
-        return
-            currentAttestation.issuer != address(0) &&
-            !currentAttestation.revoked &&
-            block.timestamp <= currentAttestation.expiresAt;
+        return currentAttestation.issuer != address(0) && !currentAttestation.revoked
+            && block.timestamp <= currentAttestation.expiresAt;
     }
 
-    function hasSufficientBacking(
-        uint256 requiredQuantity
-    ) external view returns (bool) {
+    /// @notice Confere se a última atestação cobre a quantidade solicitada.
+    function hasSufficientBacking(uint256 requiredQuantity) external view returns (bool) {
         if (!isAttestationValid()) return false;
 
         return currentAttestation.quantity >= requiredQuantity;
@@ -98,22 +79,11 @@ contract BackingRegistry is AccessControl {
     function getAttestation()
         external
         view
-        returns (
-            address issuer,
-            uint256 issuedAt,
-            uint256 expiresAt,
-            uint256 quantity,
-            bool revoked
-        )
+        returns (address issuer, uint256 issuedAt, uint256 expiresAt, uint256 quantity, bool revoked)
     {
         Attestation storage attestation = currentAttestation;
 
-        return (
-            attestation.issuer,
-            attestation.issuedAt,
-            attestation.expiresAt,
-            attestation.quantity,
-            attestation.revoked
-        );
+        return
+            (attestation.issuer, attestation.issuedAt, attestation.expiresAt, attestation.quantity, attestation.revoked);
     }
 }

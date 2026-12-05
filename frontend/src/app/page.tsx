@@ -51,7 +51,7 @@ const scenarios = [
     amount: 20,
     senderBalance: 80,
     recipientBalance: 70,
-    jurisdiction: "BR",
+    jurisdictionEligible: true,
     result: "Transferência autorizada",
     reason: "Todas as regras de compliance foram atendidas.",
     passed: true,
@@ -65,7 +65,7 @@ const scenarios = [
     amount: 20,
     senderBalance: 80,
     recipientBalance: 70,
-    jurisdiction: "BR",
+    jurisdictionEligible: true,
     result: "A carteira compradora precisa de nova aprovação",
     reason: "A identidade do comprador não está mais aprovada. A liquidação foi bloqueada e os saldos permanecem inalterados.",
     passed: false,
@@ -79,9 +79,9 @@ const scenarios = [
     amount: 20,
     senderBalance: 80,
     recipientBalance: 30,
-    jurisdiction: "US",
+    jurisdictionEligible: false,
     result: "Transferência bloqueada",
-    reason: "A jurisdição US não está entre as jurisdições permitidas: BR, PT e ES.",
+    reason: "A carteira não atende às regras de jurisdição definidas para este ativo.",
     passed: false,
   },
   {
@@ -93,7 +93,7 @@ const scenarios = [
     amount: 20,
     senderBalance: 80,
     recipientBalance: 70,
-    jurisdiction: "BR",
+    jurisdictionEligible: true,
     result: "Transferência bloqueada",
     reason: "Os tokens ainda não cumpriram o período de carência de 30 dias.",
     passed: false,
@@ -107,7 +107,7 @@ const scenarios = [
     amount: 20,
     senderBalance: 80,
     recipientBalance: 90,
-    jurisdiction: "BR",
+    jurisdictionEligible: true,
     result: "Transferência bloqueada",
     reason: "A operação ultrapassaria o limite de concentração de 10% do supply (100 tokens).",
     passed: false,
@@ -121,7 +121,7 @@ const scenarios = [
     amount: 20,
     senderBalance: 80,
     recipientBalance: 70,
-    jurisdiction: "BR",
+    jurisdictionEligible: true,
     result: "Transferência bloqueada",
     reason: "O ativo não possui uma atestação de lastro válida para a operação.",
     passed: false,
@@ -380,8 +380,8 @@ export default function Home() {
                       <span>{scenario.recipientBalance + scenario.amount} OVF</span>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <span className="text-slate-500">Jurisdição</span>
-                      <span>{scenario.jurisdiction}</span>
+                      <span className="text-slate-500">Verificação de jurisdição</span>
+                      <span>{scenario.jurisdictionEligible ? "Aprovada" : "Reprovada"}</span>
                     </div>
                   </div>
                 </div>

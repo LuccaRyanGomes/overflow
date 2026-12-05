@@ -1,14 +1,15 @@
-// SPDX-License-Identifier: UNLICENSED
-pragma solidity ^0.8.13;
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.28;
 
+/// @notice Exemplo mínimo do Foundry; não participa dos fluxos do Overflow.
 contract Counter {
     uint256 public number;
 
-    function setNumber(uint256 newNumber) public {
+    function setNumber(uint256 newNumber) external {
         number = newNumber;
     }
 
-    function increment() public {
+    function increment() external {
         number++;
     }
 }

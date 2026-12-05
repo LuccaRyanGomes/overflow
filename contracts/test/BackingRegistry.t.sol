@@ -1,4 +1,3 @@
-
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
@@ -24,10 +23,7 @@ contract BackingRegistryTest is Test {
 
     function testRegisterAttestation() public {
         vm.prank(issuer);
-        registry.registerAttestation(
-            BACKING_QUANTITY,
-            VALIDITY_PERIOD
-        );
+        registry.registerAttestation(BACKING_QUANTITY, VALIDITY_PERIOD);
 
         assertTrue(registry.isAttestationValid());
         assertTrue(registry.hasSufficientBacking(1000));
@@ -35,10 +31,7 @@ contract BackingRegistryTest is Test {
 
     function testAttestationExpiration() public {
         vm.prank(issuer);
-        registry.registerAttestation(
-            BACKING_QUANTITY,
-            VALIDITY_PERIOD
-        );
+        registry.registerAttestation(BACKING_QUANTITY, VALIDITY_PERIOD);
 
         vm.warp(block.timestamp + VALIDITY_PERIOD + 1);
 
@@ -48,10 +41,7 @@ contract BackingRegistryTest is Test {
 
     function testAttestationValidAtExactExpiration() public {
         vm.prank(issuer);
-        registry.registerAttestation(
-            BACKING_QUANTITY,
-            VALIDITY_PERIOD
-        );
+        registry.registerAttestation(BACKING_QUANTITY, VALIDITY_PERIOD);
 
         vm.warp(block.timestamp + VALIDITY_PERIOD);
 
@@ -60,10 +50,7 @@ contract BackingRegistryTest is Test {
 
     function testRevokeAttestation() public {
         vm.prank(issuer);
-        registry.registerAttestation(
-            BACKING_QUANTITY,
-            VALIDITY_PERIOD
-        );
+        registry.registerAttestation(BACKING_QUANTITY, VALIDITY_PERIOD);
 
         vm.prank(issuer);
         registry.revokeAttestation();
@@ -73,10 +60,7 @@ contract BackingRegistryTest is Test {
 
     function testInsufficientBacking() public {
         vm.prank(issuer);
-        registry.registerAttestation(
-            BACKING_QUANTITY,
-            VALIDITY_PERIOD
-        );
+        registry.registerAttestation(BACKING_QUANTITY, VALIDITY_PERIOD);
 
         assertFalse(registry.hasSufficientBacking(1001));
         assertTrue(registry.hasSufficientBacking(1000));
@@ -86,10 +70,7 @@ contract BackingRegistryTest is Test {
         vm.prank(unauthorized);
 
         vm.expectRevert();
-        registry.registerAttestation(
-            BACKING_QUANTITY,
-            VALIDITY_PERIOD
-        );
+        registry.registerAttestation(BACKING_QUANTITY, VALIDITY_PERIOD);
     }
 
     function testRejectZeroQuantity() public {
@@ -109,16 +90,11 @@ contract BackingRegistryTest is Test {
     function testRejectDuplicateRevocation() public {
         vm.startPrank(issuer);
 
-        registry.registerAttestation(
-            BACKING_QUANTITY,
-            VALIDITY_PERIOD
-        );
+        registry.registerAttestation(BACKING_QUANTITY, VALIDITY_PERIOD);
 
         registry.revokeAttestation();
 
-        vm.expectRevert(
-            BackingRegistry.AttestationAlreadyRevoked.selector
-        );
+        vm.expectRevert(BackingRegistry.AttestationAlreadyRevoked.selector);
         registry.revokeAttestation();
 
         vm.stopPrank();
