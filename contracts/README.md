@@ -15,6 +15,12 @@ https://book.getfoundry.sh/
 
 ## Usage
 
+### Permissioned test currencies
+
+`PermissionedCurrency` is the shared ERC-20 implementation for fictional EUR, GBP, and USD tokens. Deploy one instance per currency, using symbols such as `TEUR`, `TGBP`, and `TUSD`, and pass the project's `IdentityRegistry` to each instance. These tokens have six decimals and are for test demonstrations only; they do not represent redeemable money.
+
+Only approved wallets can receive or send these tokens. Any contract that holds them in escrow must also be added to the identity registry as an approved technical wallet.
+
 ### Build
 
 ```shell
